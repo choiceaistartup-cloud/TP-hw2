@@ -25,3 +25,52 @@ class Ingredient:
         if not isinstance(other, Ingredient):
             return False
         return self.name == other.name and self.unit == other.unit
+
+
+class Recipe:
+    def __init__(self, title, ingredients=None):
+        self.title = title
+        self.ingredients = []
+
+        if ingredients is not None:
+            for ing in ingredients:
+                self.add_ingredient(ing)
+
+    def add_ingredient(self, ing):
+        for old in self.ingredients:
+            if old == ing:
+                old.quantity += ing.quantity
+                return
+
+        copy = Ingredient(ing.name, ing.quantity, ing.unit)
+        self.ingredients.append(copy)
+
+    @staticmethod
+    def is_valid_ratio(ratio):
+        if isinstance(ratio, int) or isinstance(ratio, float):
+            if ratio > 0:
+                return True
+        return False
+
+    def scale(self, ratio):
+        if not Recipe.is_valid_ratio(ratio):
+            raise ValueError("Коэффициент масштабирования должен быть положительным")
+
+        new = []
+
+        for ing in self.ingredients:
+            copy = Ingredient(ing.name, ing.quantity * ratio, ing.unit)
+            new.append(copy)
+
+        return Recipe(self.title, new)
+
+    def __len__(self):
+        return len(self.ingredients)
+
+    def __str__(self):
+        text = self.title
+
+        for ing in self.ingredients:
+            text += "\n" + str(ing)
+
+        return text
