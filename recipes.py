@@ -76,6 +76,64 @@ class Recipe:
         return text
 
 
+class ShoppingList:
+    def __init__(self):
+        self._items = []
+
+    def add_recipe(self, recipe, portions):
+        if not Recipe.is_valid_ratio(portions):
+            raise ValueError("Количество порций должно быть положительным")
+
+        copy = recipe.scale(portions)
+
+        for ing in copy.ingredients:
+            self._items.append((ing, recipe.title))
+
+    def remove_recipe(self, title):
+        new = []
+
+        for item in self._items:
+            ing = item[0]
+            name = item[1]
+
+            if name != title:
+                new.append((ing, name))
+
+        self._items = new
+
+    def get_list(self):
+        sums = {}
+
+        for item in self._items:
+            ing = item[0]
+            key = (ing.name, ing.unit)
+
+            if key in sums:
+                sums[key] += ing.quantity
+            else:
+                sums[key] = ing.quantity
+
+        result = []
+
+        for key in sums:
+            name = key[0]
+            unit = key[1]
+            quantity = sums[key]
+            result.append(Ingredient(name, quantity, unit))
+
+        result.sort(key=get_name)
+        return result
+
+    def __add__(self, other):
+        result = ShoppingList()
+        result._items = self._items + other._items
+        return result
+
+
+def get_name(ing):
+    return ing.name
+
+
 class DietaryRecipe(Recipe):
     def __init__(self, title, diet_type, ingredients=None):
         super().__init__(title, ingredients)
